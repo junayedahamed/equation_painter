@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// [MathFunction] represents a mathematical function of two variables (x, y).
 /// It returns a double value which can be used for implicit equation plotting.
@@ -75,7 +75,7 @@ class EquationConfig {
     required this.function,
     this.type = EquationType.cartesian,
     this.inequality = InequalityType.none,
-    this.color = Colors.blue,
+    this.color = const Color(0xFF2196F3),
     this.fillOpacity = 0.3,
     this.strokeWidth = 2.0,
     this.animationType,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class BackgroundPainter extends CustomPainter {
   final bool showGrid;

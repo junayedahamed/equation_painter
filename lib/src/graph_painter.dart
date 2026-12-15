@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'equation_config.dart';
 
 class GraphPainter extends CustomPainter {
@@ -29,18 +29,13 @@ class GraphPainter extends CustomPainter {
       final config = equations[i];
 
       if (config.inequality != InequalityType.none) {
+        if (points.isEmpty) continue;
         paint.color = config.color.withValues(
           alpha: config.fillOpacity * animationProgress,
         );
         paint.style = PaintingStyle.fill;
-        canvas.drawRawPoints(ui.PointMode.points, points, paint);
-        // Using points for simplicity with drawRawPoints if they are many.
-        // Actually for rectangles/triangles we should use drawVertices or drawRawPoints of type polygons
-        // But drawRawPoints(points, ...) treats it as individual points.
-        // Let's use it as triangles
-        canvas.drawRawPoints(ui.PointMode.lines, points, paint);
-        // Actually let's use a simple path or drawRect for each sampled point if it's too many
-        // For performance let's stick to points or a special draw call.
+        final vertices = ui.Vertices.raw(ui.VertexMode.triangles, points);
+        canvas.drawVertices(vertices, ui.BlendMode.srcOver, paint);
         continue;
       }
 

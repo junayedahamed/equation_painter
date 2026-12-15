@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 
 import 'equation_config.dart';
 import 'background_painter.dart';
@@ -81,9 +81,9 @@ class EquationPainter extends StatefulWidget {
     this.alignment = Alignment.center,
     this.showAxisLabel = true,
     this.unitsPerSquare = 100.0,
-    this.labelColor = Colors.white70,
-    this.xAxisColor = Colors.red,
-    this.yAxisColor = Colors.red,
+    this.labelColor = const Color(0xB3FFFFFF),
+    this.xAxisColor = const Color(0xFFF44336),
+    this.yAxisColor = const Color(0xFFF44336),
     this.interactive = true, // Enabled by default
 
     this.onPointTapped,
@@ -877,17 +877,20 @@ class _EquationPainterState extends State<EquationPainter>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black87,
+                      color: const Color(0xDD000000),
                       borderRadius: BorderRadius.circular(4),
                       border: Border.all(
-                        color: _hoverConfig?.color ?? Colors.white54,
+                        color: _hoverConfig?.color ?? const Color(0x8AFFFFFF),
                       ),
                     ),
                     child: Text(
                       _hoverConfig?.type == EquationType.polar
                           ? "r: ${_hoverMathX?.toStringAsFixed(2)}, θ: ${_hoverMathY?.toStringAsFixed(2)}"
                           : "x: ${_hoverMathX?.toStringAsFixed(2)}, y: ${_hoverMathY?.toStringAsFixed(2)}",
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: const TextStyle(
+                        color: Color(0xFFFFFFFF),
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),

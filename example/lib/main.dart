@@ -1,5 +1,5 @@
 import 'package:equation_painter/equation_painter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());
@@ -68,6 +68,16 @@ class _EquationVisualizerPageState extends State<EquationVisualizerPage> {
       function = eq;
       setState(() {});
     }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _controllerMaxX.dispose();
+    _controllerMinX.dispose();
+    _controllerMaxY.dispose();
+    _controllerMinY.dispose();
+    super.dispose();
   }
 
   @override
