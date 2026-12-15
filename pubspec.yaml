@@ -3,7 +3,7 @@ description: High-performance Flutter widget for visualizing multiple mathematic
 version: 0.2.0
 homepage: https://github.com/junayedahamed/equation_painter
 repository: https://github.com/junayedahamed/equation_painter
-issue_tracker: https://github.com/junayedahamed/equation_painter/issues
+issue_tracker: https://github.com/junayedahameds/equation_painter/issues
 
 environment:
   sdk: ^3.11.0
