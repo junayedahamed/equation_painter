@@ -17,7 +17,7 @@ Use the following code to render a basic sine wave with a linear animation from 
 
 ```dart
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:equation_painter/equation_painter.dart';
 
 void main() => runApp(const MaterialApp(home: SimpleDemo()));
@@ -30,7 +30,7 @@ class SimpleDemo extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Center(
-        child: EquationPainterWidget(
+        child: EquationPainter(
           width: 400,
           height: 400,
           alignment: Alignment.center,
@@ -55,7 +55,7 @@ class SimpleDemo extends StatelessWidget {
 You can stack multiple equations by passing them to the `equations` list.
 
 ```dart
-EquationPainterWidget(
+EquationPainter(
   width: 400,
   height: 400,
   equations: [
@@ -90,7 +90,7 @@ For more advanced examples, please check the [example/lib/main.dart](example/lib
 
 ```dart
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:equation_painter/equation_painter.dart';
 
 void main() => runApp(const MaterialApp(home: SimpleDemo()));
@@ -103,7 +103,7 @@ class SimpleDemo extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Center(
-        child: EquationPainterWidget(
+        child: EquationPainter(
           width: 400,
           height: 400,
           alignment: Alignment.center,
@@ -128,7 +128,7 @@ class SimpleDemo extends StatelessWidget {
 আপনি `equations` লিস্টে পাঠিয়ে একাধিক সমীকরণ একসাথে দেখাতে পারেন।
 
 ```dart
-EquationPainterWidget(
+EquationPainter(
   width: 400,
   height: 400,
   equations: [

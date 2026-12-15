@@ -1,3 +1,11 @@
+## 0.2.0
+
+* Removed deprecated `package:flutter/material.dart` imports from `lib/` in favor of `package:flutter/widgets.dart` and explicit `Color` constants (zero external UI package dependencies).
+* Fixed inequality region rendering in `GraphPainter` to draw filled triangles using `ui.Vertices.raw` and `canvas.drawVertices`.
+* Updated minimum Flutter SDK constraint to `>=3.27.0`.
+* Updated `example` app and tests to use `package:material_ui/material_ui.dart`, added controller disposal, and replaced the default counter test with an `EquationVisualizerPage` test.
+* Added widget tests for `EquationPainter` (Cartesian, Polar, and Inequality equations).
+
 ## 0.1.0+7
 
 * Updated README with new example screenshots showcasing heart curve and cosine wave with value inspection.
