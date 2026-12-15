@@ -7,13 +7,18 @@ typedef MathFn = double Function(double x, double y);
 /// A utility class to parse string mathematical equations into executable functions.
 ///
 /// **Supported syntax:**
-/// - Operators: `+`, `-`, `*`, `/`, `^` (power)
-/// - Implicit multiplication: `2x`, `3(x+y)`, `x(y-1)`
+/// - Operators: `+`, `-`, `*`, `/`, `%`, `^` (power)
+/// - Implicit multiplication: `2x`, `3(x+y)`, `x(y-1)`, `2 sin(x)`, `(x+1)(y-1)`
 /// - Variables: `x`, `y`
-/// - Constants: `pi`, `e`
-/// - Functions: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sqrt`, `abs`,
-///   `log` (natural), `log2`, `log10`, `exp`, `ceil`, `floor`, `round`, `sign`
-/// - Multi-arg functions: `pow(base, exp)`, `atan2(y, x)`, `min(a,b)`, `max(a,b)`
+/// - Constants: `pi`, `e`, `tau`
+/// - Trigonometric: `sin`, `cos`, `tan`, `csc`/`cosec`, `sec`, `cot`
+/// - Inverse trig: `asin`/`arcsin`, `acos`/`arccos`, `atan`/`arctan`,
+///   `acsc`/`acosec`, `asec`, `acot`, `atan2(y, x)`
+/// - Hyperbolic: `sinh`, `cosh`, `tanh`, `csch`/`cosech`, `sech`, `coth`,
+///   `asinh`, `acosh`, `atanh`
+/// - Other functions: `sqrt`, `cbrt`, `abs`, `log`/`ln` (natural), `log2`,
+///   `log10`, `exp`, `ceil`, `floor`, `round`, `sign`,
+///   `pow(base, exp)`, `min(a, b)`, `max(a, b)`, `hypot(a, b)`, `mod(a, b)`
 /// - Scientific notation: `1e5`, `2.5e-3`
 /// - Parentheses for grouping
 ///
@@ -83,9 +88,13 @@ class EquationParser {
         final numStr = equation.substring(start, i);
         tokens.add(_ConstantToken(double.parse(numStr)));
 
-        // Insert implicit multiplication if followed by variable/function/(
-        if (i < len) {
-          final next = equation[i];
+        // Insert implicit multiplication if followed by variable/function/( (skipping whitespace)
+        var j = i;
+        while (j < len && equation[j].trim().isEmpty) {
+          j++;
+        }
+        if (j < len) {
+          final next = equation[j];
           if (_isAlpha(next) || next == '(') {
             tokens.add(_OperatorToken('*'));
           }
@@ -100,40 +109,33 @@ class EquationParser {
           i++;
         }
         final name = equation.substring(start, i);
+        final lowerName = name.toLowerCase();
 
-        // Check for closing paren/open paren to decide literal vs function
-        final bool nextIsParen = i < len && equation[i] == '(';
+        // Check for '(' (skipping whitespace) to decide literal vs function
+        var j = i;
+        while (j < len && equation[j].trim().isEmpty) {
+          j++;
+        }
+        final bool nextIsParen = j < len && equation[j] == '(';
 
-        if (name == 'x' || name == 'y') {
-          tokens.add(_VariableToken(name));
-        } else if (name == 'pi') {
+        bool isValueToken = true;
+        if (lowerName == 'x' || lowerName == 'y') {
+          tokens.add(_VariableToken(lowerName));
+        } else if (lowerName == 'pi') {
           tokens.add(_ConstantToken(pi));
-        } else if (name == 'e' && !nextIsParen) {
+        } else if (lowerName == 'tau') {
+          tokens.add(_ConstantToken(2 * pi));
+        } else if (lowerName == 'e' && !nextIsParen) {
           // 'e' as Euler's constant only when NOT followed by '('
           tokens.add(_ConstantToken(e));
         } else {
           tokens.add(_FunctionToken(name));
+          isValueToken = false;
         }
 
-        // Insert implicit multiplication if identifier is followed by ( or var
-        // but NOT for recognized functions (they expect their own '(')
-        if (i < len && !nextIsParen) {
-          final next = equation[i];
-          if (_isAlpha(next)) {
-            tokens.add(_OperatorToken('*'));
-          }
-        }
-        continue;
-      }
-
-      // Operators and punctuation
-      if ('+-*/^(),'.contains(char)) {
-        tokens.add(char == ',' ? _CommaToken() : _OperatorToken(char));
-        i++;
-
-        // Insert implicit multiplication after ')' if followed by '(' or identifier/number
-        if (char == ')' && i < len) {
-          final next = equation[i];
+        // Insert implicit multiplication if value token (var/constant) is followed by '(', letter, or digit
+        if (isValueToken && j < len) {
+          final next = equation[j];
           if (next == '(' || _isAlpha(next) || _isDigit(next)) {
             tokens.add(_OperatorToken('*'));
           }
@@ -141,8 +143,29 @@ class EquationParser {
         continue;
       }
 
-      // Unknown character — skip gracefully (could raise if strict mode wanted)
-      i++;
+      // Operators and punctuation
+      if ('+-*/%^(),'.contains(char)) {
+        tokens.add(char == ',' ? _CommaToken() : _OperatorToken(char));
+        i++;
+
+        // Insert implicit multiplication after ')' if followed by '(' or identifier/number
+        if (char == ')') {
+          var j = i;
+          while (j < len && equation[j].trim().isEmpty) {
+            j++;
+          }
+          if (j < len) {
+            final next = equation[j];
+            if (next == '(' || _isAlpha(next) || _isDigit(next)) {
+              tokens.add(_OperatorToken('*'));
+            }
+          }
+        }
+        continue;
+      }
+
+      // Reject unknown characters so invalid equations fail parsing
+      throw FormatException('Unexpected character: $char');
     }
 
     return tokens;
@@ -235,6 +258,9 @@ class _BinaryOperatorNode extends _Node {
       case '/':
         if (r == 0) return double.nan;
         return l / r;
+      case '%':
+        if (r == 0) return double.nan;
+        return l % r;
       case '^':
         return pow(l, r).toDouble();
       default:
@@ -259,12 +285,56 @@ class _FunctionNode extends _Node {
         return cos(arg);
       case 'tan':
         return tan(arg);
+      case 'csc':
+      case 'cosec':
+        return 1 / sin(arg);
+      case 'sec':
+        return 1 / cos(arg);
+      case 'cot':
+        return cos(arg) / sin(arg);
       case 'asin':
+      case 'arcsin':
         return asin(arg);
       case 'acos':
+      case 'arccos':
         return acos(arg);
       case 'atan':
+      case 'arctan':
         return atan(arg);
+      case 'acsc':
+      case 'acosec':
+        return asin(1 / arg);
+      case 'asec':
+        return acos(1 / arg);
+      case 'acot':
+        return (pi / 2) - atan(arg);
+      case 'sinh':
+        return (exp(arg) - exp(-arg)) / 2;
+      case 'cosh':
+        return (exp(arg) + exp(-arg)) / 2;
+      case 'tanh':
+        if (arg > 20) return 1.0;
+        if (arg < -20) return -1.0;
+        final ep = exp(arg);
+        final en = exp(-arg);
+        return (ep - en) / (ep + en);
+      case 'csch':
+      case 'cosech':
+        return 2 / (exp(arg) - exp(-arg));
+      case 'sech':
+        return 2 / (exp(arg) + exp(-arg));
+      case 'coth':
+        if (arg > 20) return 1.0;
+        if (arg < -20) return -1.0;
+        final ep = exp(arg);
+        final en = exp(-arg);
+        return (ep + en) / (ep - en);
+      case 'asinh':
+        return log(arg + sqrt(arg * arg + 1));
+      case 'acosh':
+        return arg < 1 ? double.nan : log(arg + sqrt(arg * arg - 1));
+      case 'atanh':
+        return arg.abs() >= 1 ? double.nan : 0.5 * log((1 + arg) / (1 - arg));
       case 'sqrt':
         return sqrt(arg);
       case 'cbrt':
@@ -317,6 +387,8 @@ class _BinaryFunctionNode extends _Node {
         return max(a, b).toDouble();
       case 'hypot':
         return sqrt(a * a + b * b);
+      case 'mod':
+        return b == 0 ? double.nan : a % b;
       default:
         throw Exception('Unknown binary function: $function');
     }
@@ -328,12 +400,18 @@ class _BinaryFunctionNode extends _Node {
 // =============================================================================
 
 /// Two-argument function names recognized by the parser.
-const _binaryFunctions = {'pow', 'atan2', 'min', 'max', 'hypot'};
+const _binaryFunctions = {'pow', 'atan2', 'min', 'max', 'hypot', 'mod'};
 
 /// Single-argument function names recognized by the parser.
 const _unaryFunctions = {
   'sin', 'cos', 'tan',
+  'csc', 'cosec', 'sec', 'cot',
   'asin', 'acos', 'atan',
+  'arcsin', 'arccos', 'arctan',
+  'acsc', 'acosec', 'asec', 'acot',
+  'sinh', 'cosh', 'tanh',
+  'csch', 'cosech', 'sech', 'coth',
+  'asinh', 'acosh', 'atanh',
   'sqrt', 'cbrt', 'abs',
   'log', 'ln', 'log2', 'log10', 'exp',
   'ceil', 'floor', 'round', 'sign',
@@ -371,12 +449,12 @@ class _Parser {
     return node;
   }
 
-  // Term: handles * and /
+  // Term: handles *, /, and %
   _Node _parseTerm() {
     _Node node = _parsePower();
     while (_current is _OperatorToken) {
       final op = (_current as _OperatorToken).operator;
-      if (op == '*' || op == '/') {
+      if (op == '*' || op == '/' || op == '%') {
         _consume();
         node = _BinaryOperatorNode(op, node, _parsePower());
       } else {

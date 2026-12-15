@@ -22,7 +22,7 @@ A powerful, interactive, and performant Flutter package for visualizing multiple
 - ✅ **New: Polar Coordinate Support**: Visualize equations in polar form `r = f(theta)`.
 - ✅ **New: Inequality Visualization**: Shading for regions like `y >= x` or `x^2 + y^2 <= 25`.
 - ✅ **New: Tap & Hover to Inspect**: Tap or hover on any curve to see the exact (x, y) or (r, theta) coordinates.
-- ✅ **Robust Equation Parsing**: Type equations like `x^2 + y^2 - 100`, `sin(2x) - y`, `pow(x,2) * atan2(y,x)` directly. It supports implicit multiplication (`2x`), constants (`pi`, `e`), unit +/- and ~20 built-in math functions.
+- ✅ **Robust Equation Parsing**: Type equations like `x^2 + y^2 - 100`, `sin(2x) - y`, `pow(x,2) * atan2(y,x)` directly. Supports implicit multiplication (`2x`, `x(y+1)`), constants (`pi`, `e`, `tau`), `%` modulo, and 35+ built-in trig, inverse trig, hyperbolic, logarithmic, and rounding functions.
 - ✅ **Coordinate Labels**: Show dynamic numbers along the axis to measure your functions.
 - ✅ **Customizable Unit Scale**: By default, each grid square represents 100 units, but you can adjust this to your specific needs.
 - ✅ **Configurable Units**: Define how many units each grid square represents.
@@ -90,17 +90,19 @@ You can parse string-based equations directly using `EquationParser`. It's highl
 
 #### Supported Syntax
 - **Variables**: `x`, `y`
-- **Constants**: `pi` (pi), `e` (e)
-- **Operators**: `+`, `-`, `*`, `/`, `^` (power)
-- **Implicit Multiplication**: `2x`, `3(x+y)`, `x(y-1)`
+- **Constants**: `pi` ($\pi$), `e` ($e$), `tau` ($2\pi$)
+- **Operators**: `+`, `-`, `*`, `/`, `%` (modulo), `^` (power)
+- **Implicit Multiplication**: `2x`, `3(x+y)`, `x(y-1)`, `2 sin(x)`, `(x+1)(y-1)`
 - **Functions**:
-  - **Trigonometric**: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2(y, x)`
+  - **Trigonometric**: `sin`, `cos`, `tan`, `csc`/`cosec`, `sec`, `cot`
+  - **Inverse Trigonometric**: `asin`/`arcsin`, `acos`/`arccos`, `atan`/`arctan`, `acsc`/`acosec`, `asec`, `acot`, `atan2(y, x)`
+  - **Hyperbolic**: `sinh`, `cosh`, `tanh`, `csch`/`cosech`, `sech`, `coth`, `asinh`, `acosh`, `atanh`
   - **Logarithmic & Exponential**: `log`/`ln` (natural), `log2`, `log10`, `exp`
   - **Rounding & Absolute**: `abs`, `ceil`, `floor`, `round`, `sign`
-  - **Miscellaneous**: `sqrt`, `cbrt` (cube root), `hypot(a, b)`, `pow(base, exp)`, `min(a, b)`, `max(a, b)`
+  - **Miscellaneous**: `sqrt`, `cbrt` (cube root), `hypot(a, b)`, `pow(base, exp)`, `min(a, b)`, `max(a, b)`, `mod(a, b)`
 
 ```dart
-final userEquation = "tan(20x) - tan(15y) + sin(xy) - 10";
+final userEquation = "tan(20x) - tan(15y) + sin(x*y) - 10";
 final mathFunction = EquationParser.parseOrNull(userEquation); // Returns null if invalid 
 
 if (mathFunction != null) {
