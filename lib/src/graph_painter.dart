@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
+
 import 'equation_config.dart';
 
 class GraphPainter extends CustomPainter {

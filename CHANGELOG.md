@@ -1,3 +1,7 @@
+## 0.2.3
+
+* Merge branch 'main' of https://github.com/junayedahamed/equation_painter
+
 ## 0.2.2
 
 * Add automated publish workflow
