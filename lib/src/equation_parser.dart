@@ -377,7 +377,7 @@ class _Parser {
     return node;
   }
 
-  // Expression: handles + and - at lowest precedence
+  // Expression: handles + and - at lowest precedence --
   _Node _parseExpression() {
     _Node node = _parseTerm();
     while (_current is _OperatorToken) {
