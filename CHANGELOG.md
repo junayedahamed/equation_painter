@@ -1,3 +1,7 @@
+## 0.2.2
+
+* Add automated publish workflow
+
 ## 0.2.1
 
 * Fixed `issue_tracker` URL typo in `pubspec.yaml`.
