@@ -1,3 +1,8 @@
+## 0.2.1
+
+* Fixed `issue_tracker` URL typo in `pubspec.yaml`.
+* Formatted Dart source files with `dart format .`.
+
 ## 0.2.0
 
 * Removed deprecated `package:flutter/material.dart` imports from `lib/` in favor of `package:flutter/widgets.dart` and explicit `Color` constants (zero external UI package dependencies).

@@ -15,9 +15,7 @@ void main() {
             height: 300,
             child: EquationPainter(
               animate: false,
-              equations: [
-                EquationConfig(function: (x, y) => y - x),
-              ],
+              equations: [EquationConfig(function: (x, y) => y - x)],
             ),
           ),
         ),

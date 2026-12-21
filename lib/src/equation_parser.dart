@@ -65,7 +65,8 @@ class EquationParser {
       }
 
       // Number (including scientific notation: 1e5, 2.5e-3)
-      if (_isDigit(char) || (char == '.' && i + 1 < len && _isDigit(equation[i + 1]))) {
+      if (_isDigit(char) ||
+          (char == '.' && i + 1 < len && _isDigit(equation[i + 1]))) {
         final start = i;
         while (i < len && (_isDigit(equation[i]) || equation[i] == '.')) {
           i++;
@@ -148,10 +149,13 @@ class EquationParser {
     return tokens;
   }
 
-  static bool _isDigit(String c) => c.codeUnitAt(0) >= 48 && c.codeUnitAt(0) <= 57;
+  static bool _isDigit(String c) =>
+      c.codeUnitAt(0) >= 48 && c.codeUnitAt(0) <= 57;
   static bool _isAlpha(String c) {
     final code = c.codeUnitAt(0);
-    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || c == '_';
+    return (code >= 65 && code <= 90) ||
+        (code >= 97 && code <= 122) ||
+        c == '_';
   }
 }
 
@@ -269,7 +273,9 @@ class _FunctionNode extends _Node {
         return sqrt(arg);
       case 'cbrt':
         // Cube root: preserves sign for negative inputs
-        return arg < 0 ? -pow(-arg, 1.0 / 3.0).toDouble() : pow(arg, 1.0 / 3.0).toDouble();
+        return arg < 0
+            ? -pow(-arg, 1.0 / 3.0).toDouble()
+            : pow(arg, 1.0 / 3.0).toDouble();
       case 'abs':
         return arg.abs();
       case 'log':
@@ -332,11 +338,24 @@ const _binaryFunctions = {'pow', 'atan2', 'min', 'max', 'hypot'};
 
 /// Single-argument function names recognized by the parser.
 const _unaryFunctions = {
-  'sin', 'cos', 'tan',
-  'asin', 'acos', 'atan',
-  'sqrt', 'cbrt', 'abs',
-  'log', 'ln', 'log2', 'log10', 'exp',
-  'ceil', 'floor', 'round', 'sign',
+  'sin',
+  'cos',
+  'tan',
+  'asin',
+  'acos',
+  'atan',
+  'sqrt',
+  'cbrt',
+  'abs',
+  'log',
+  'ln',
+  'log2',
+  'log10',
+  'exp',
+  'ceil',
+  'floor',
+  'round',
+  'sign',
 };
 
 class _Parser {
@@ -351,7 +370,9 @@ class _Parser {
   _Node parse() {
     final node = _parseExpression();
     if (_current != null) {
-      throw Exception('Unexpected token at position $_pos: ${_current.runtimeType}');
+      throw Exception(
+        'Unexpected token at position $_pos: ${_current.runtimeType}',
+      );
     }
     return node;
   }
@@ -389,7 +410,8 @@ class _Parser {
   // Power: handles ^ (right-associative)
   _Node _parsePower() {
     _Node node = _parsePrimary();
-    if (_current is _OperatorToken && (_current as _OperatorToken).operator == '^') {
+    if (_current is _OperatorToken &&
+        (_current as _OperatorToken).operator == '^') {
       _consume();
       // Right-associative: recurse into _parsePower (not _parsePrimary)
       node = _BinaryOperatorNode('^', node, _parsePower());
@@ -419,7 +441,8 @@ class _Parser {
       _consume();
 
       // Validate at parse time — unknown names cause parseOrNull to return null
-      if (!_unaryFunctions.contains(funcName) && !_binaryFunctions.contains(funcName)) {
+      if (!_unaryFunctions.contains(funcName) &&
+          !_binaryFunctions.contains(funcName)) {
         throw Exception("Unknown function: '$funcName'");
       }
 
@@ -450,7 +473,8 @@ class _Parser {
     if (token is _OperatorToken && token.operator == '(') {
       _consume(); // consume '('
       final node = _parseExpression();
-      if (_current is _OperatorToken && (_current as _OperatorToken).operator == ')') {
+      if (_current is _OperatorToken &&
+          (_current as _OperatorToken).operator == ')') {
         _consume(); // consume ')'
       } else {
         throw Exception("Mismatched parentheses: expected ')'");
@@ -465,7 +489,9 @@ class _Parser {
       return _UnaryOperatorNode(token.operator, _parsePower());
     }
 
-    throw Exception('Unexpected token: ${token?.runtimeType ?? "end of input"}');
+    throw Exception(
+      'Unexpected token: ${token?.runtimeType ?? "end of input"}',
+    );
   }
 
   void _expectCloseParen(String context) {
