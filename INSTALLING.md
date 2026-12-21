@@ -19,7 +19,7 @@ flutter pub add equation_painter
 dependencies:
   flutter:
     sdk: flutter
-  equation_painter: ^0.2.3 # Current version
+  equation_painter: ^0.2.4 # Current version
 ```
 
 3. Save the file and run:

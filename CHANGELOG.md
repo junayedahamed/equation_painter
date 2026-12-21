@@ -1,3 +1,7 @@
+## 0.2.4
+
+* feat: add EquationParser utility for string-based math expressions
+
 ## 0.2.3
 
 * Merge branch 'main' of https://github.com/junayedahamed/equation_painter
