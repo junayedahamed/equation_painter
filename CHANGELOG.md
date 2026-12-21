@@ -1,3 +1,7 @@
+## 0.2.5
+
+* Fix GitHub Actions tag glob pattern
+
 ## 0.2.4
 
 * feat: add EquationParser utility for string-based math expressions
