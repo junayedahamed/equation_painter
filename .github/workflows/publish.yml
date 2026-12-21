@@ -64,12 +64,22 @@ jobs:
       - name: Format all Dart files
         run: dart format .
 
-      - name: Bump version and update docs
+      - name: Bump version and update docs (only if current version is already published)
         id: bump
         env:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
+          PACKAGE_NAME=$(grep '^name:' pubspec.yaml | awk '{print $2}' | tr -d '\r')
           CURRENT_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr -d '\r')
+          PUBLISHED=$(curl -s "https://pub.dev/api/packages/${PACKAGE_NAME}" | jq -r '.versions[]?.version' | grep -Fx "$CURRENT_VERSION" || true)
+
+          if [ -z "$PUBLISHED" ]; then
+            echo "Version $CURRENT_VERSION is not published on pub.dev yet. Keeping $CURRENT_VERSION."
+            echo "new_version=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           BASE_VERSION="${CURRENT_VERSION%%+*}"
           IFS='.' read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
 
@@ -104,16 +114,21 @@ jobs:
           } > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
 
           echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
 
       - name: Commit version bump and push tag
         run: |
           NEW_VERSION="${{ steps.bump.outputs.new_version }}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore(release): v${NEW_VERSION}"
-          git push origin main
-          git tag "v${NEW_VERSION}"
+          BUMPED="${{ steps.bump.outputs.bumped }}"
+          if [ "$BUMPED" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(release): v${NEW_VERSION}"
+            git push origin main
+          fi
+          git tag -f "v${NEW_VERSION}"
+          git push origin ":refs/tags/v${NEW_VERSION}" || true
           git push origin "v${NEW_VERSION}"
 
   publish:
