@@ -1,3 +1,7 @@
+## 0.2.6
+
+* Merge branch 'main' of https://github.com/junayedahamed/equation_painter
+
 ## 0.2.5
 
 * Fix GitHub Actions tag glob pattern
